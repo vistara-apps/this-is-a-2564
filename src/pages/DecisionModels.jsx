@@ -1,145 +1,266 @@
 import React, { useState } from 'react'
-import { Brain, Plus, Play, Edit, Trash2, Target, TrendingUp } from 'lucide-react'
+import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card'
+import { Button } from '../components/ui/Button'
+import { useApp } from '../contexts/AppContext'
+import { generateId } from '../lib/utils'
+import { 
+  Plus, 
+  Brain, 
+  Play, 
+  Settings,
+  CheckCircle,
+  Clock,
+  Target,
+  Zap
+} from 'lucide-react'
 
-const DecisionModels = () => {
-  const [models] = useState([
-    {
-      id: 1,
-      name: 'Feature Prioritization Matrix',
-      type: 'Feature Planning',
-      status: 'active',
-      accuracy: '87%',
-      lastUsed: '2 days ago',
-      description: 'ML model for prioritizing features based on user value and effort estimation'
-    },
-    {
-      id: 2,
-      name: 'Churn Prediction Model',
-      type: 'User Retention',
-      status: 'training',
-      accuracy: '92%',
-      lastUsed: '1 week ago',
-      description: 'Predicts user churn risk based on engagement patterns and usage analytics'
-    },
-    {
-      id: 3,
-      name: 'Pricing Optimization',
-      type: 'Revenue Strategy',
-      status: 'active',
-      accuracy: '78%',
-      lastUsed: '5 days ago',
-      description: 'Optimizes pricing strategies based on market data and user behavior'
+const modelTemplates = [
+  {
+    id: 'feature_prioritization',
+    name: 'Feature Prioritization',
+    description: 'Prioritize features based on impact, effort, and strategic alignment',
+    factors: ['User Impact', 'Development Effort', 'Business Value', 'Technical Feasibility'],
+    icon: Target
+  },
+  {
+    id: 'pricing_strategy',
+    name: 'Pricing Strategy',
+    description: 'Optimize pricing based on market data and user behavior',
+    factors: ['Market Position', 'User Willingness to Pay', 'Competition', 'Value Delivered'],
+    icon: Zap
+  },
+  {
+    id: 'go_to_market',
+    name: 'Go-to-Market Planning',
+    description: 'Plan product launches and market entry strategies',
+    factors: ['Market Readiness', 'Product Maturity', 'Competitive Landscape', 'Resource Availability'],
+    icon: CheckCircle
+  }
+]
+
+export default function DecisionModels() {
+  const { state, dispatch } = useApp()
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState(null)
+  const [modelName, setModelName] = useState('')
+  const [isRunning, setIsRunning] = useState(false)
+
+  const handleCreateModel = () => {
+    if (!selectedTemplate || !modelName) return
+
+    const newModel = {
+      modelId: generateId('model'),
+      userId: state.user.userId,
+      name: modelName,
+      problemType: selectedTemplate.id,
+      frameworkConfig: { 
+        factors: selectedTemplate.factors,
+        weights: selectedTemplate.factors.reduce((acc, factor) => ({ ...acc, [factor]: 0.25 }), {})
+      },
+      trainedOnDataTimestamp: new Date().toISOString()
     }
-  ])
 
-  const templates = [
-    { name: 'A/B Test Analysis', type: 'Experimentation', icon: '🧪' },
-    { name: 'Market Entry Strategy', type: 'Business Strategy', icon: '🌍' },
-    { name: 'User Segmentation', type: 'Customer Analysis', icon: '👥' },
-    { name: 'Product-Market Fit', type: 'Strategy', icon: '🎯' }
-  ]
+    dispatch({ type: 'ADD_DECISION_MODEL', payload: newModel })
+    setShowCreateModal(false)
+    setSelectedTemplate(null)
+    setModelName('')
+  }
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'active': return 'text-green-400 bg-green-500/20'
-      case 'training': return 'text-yellow-400 bg-yellow-500/20'
-      case 'inactive': return 'text-gray-400 bg-gray-500/20'
-      default: return 'text-blue-400 bg-blue-500/20'
-    }
+  const handleRunModel = async (model) => {
+    setIsRunning(true)
+    
+    // Simulate AI processing
+    setTimeout(() => {
+      const recommendation = {
+        decision: 'Implement Feature A first',
+        confidence: 87,
+        reasoning: 'Based on user impact score (9.2) and development effort (6.1), Feature A provides the best ROI.',
+        alternatives: ['Feature B (confidence: 72%)', 'Feature C (confidence: 65%)']
+      }
+      
+      // Here you would typically call your AI service
+      console.log('Model recommendation:', recommendation)
+      setIsRunning(false)
+    }, 3000)
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-dark-text-primary">Decision Models</h1>
-          <p className="mt-2 text-dark-text-secondary">
-            Build and manage AI-powered decision frameworks
-          </p>
+          <p className="text-dark-text-secondary mt-2">Build and apply AI-powered decision frameworks</p>
         </div>
-        
-        <button className="btn-primary mt-4 sm:mt-0 flex items-center space-x-2">
-          <Plus className="h-4 w-4" />
-          <span>Create Model</span>
-        </button>
+        <Button onClick={() => setShowCreateModal(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Create Model
+        </Button>
       </div>
 
-      {/* Active Models */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-dark-text-primary">Your Models</h2>
-        
-        <div className="space-y-4">
-          {models.map((model) => (
-            <div key={model.id} className="card p-6">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-2">
-                    <Brain className="h-5 w-5 text-primary" />
-                    <h3 className="text-lg font-semibold text-dark-text-primary">{model.name}</h3>
-                    <span className={`px-2 py-1 rounded-full text-xs ${getStatusColor(model.status)}`}>
-                      {model.status}
-                    </span>
-                  </div>
-                  
-                  <p className="text-dark-text-secondary mb-3">{model.description}</p>
-                  
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    <div className="flex items-center space-x-1">
-                      <Target className="h-4 w-4 text-primary" />
-                      <span className="text-dark-text-secondary">Type:</span>
-                      <span className="text-dark-text-primary">{model.type}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <TrendingUp className="h-4 w-4 text-green-400" />
-                      <span className="text-dark-text-secondary">Accuracy:</span>
-                      <span className="text-dark-text-primary">{model.accuracy}</span>
-                    </div>
+      {/* Existing Models */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Decision Models</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {state.decisionModels.map((model) => {
+              const template = modelTemplates.find(t => t.id === model.problemType)
+              const Icon = template?.icon || Brain
+              
+              return (
+                <div key={model.modelId} className="flex items-center justify-between p-4 border border-dark-border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <Icon className="w-8 h-8 text-primary" />
                     <div>
-                      <span className="text-dark-text-secondary">Last Used:</span>
-                      <span className="text-dark-text-primary ml-1">{model.lastUsed}</span>
+                      <h4 className="font-medium text-dark-text-primary">{model.name}</h4>
+                      <p className="text-sm text-dark-text-secondary">{template?.description}</p>
+                      <p className="text-xs text-dark-text-secondary mt-1">
+                        Last trained: {new Date(model.trainedOnDataTimestamp).toLocaleDateString()}
+                      </p>
                     </div>
                   </div>
+                  <div className="flex items-center space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => handleRunModel(model)}
+                      disabled={isRunning}
+                    >
+                      <Play className="w-4 h-4 mr-1" />
+                      {isRunning ? 'Running...' : 'Run'}
+                    </Button>
+                    <Button variant="ghost" size="sm">
+                      <Settings className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
-                
-                <div className="flex items-center space-x-2 mt-4 lg:mt-0">
-                  <button className="btn-primary flex items-center space-x-2">
-                    <Play className="h-4 w-4" />
-                    <span>Run Model</span>
-                  </button>
-                  <button className="btn-secondary">
-                    <Edit className="h-4 w-4" />
-                  </button>
-                  <button className="text-red-400 hover:text-red-300 p-2">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Templates */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold text-dark-text-primary">Model Templates</h2>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {templates.map((template, index) => (
-            <div key={index} className="card p-6 hover:bg-dark-border/50 transition-colors cursor-pointer">
-              <div className="text-center">
-                <div className="text-3xl mb-3">{template.icon}</div>
-                <h3 className="font-semibold text-dark-text-primary mb-1">{template.name}</h3>
-                <p className="text-sm text-dark-text-secondary mb-4">{template.type}</p>
-                <button className="btn-secondary w-full">
-                  Use Template
-                </button>
+      {/* Model Templates */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Model Templates</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {modelTemplates.map((template) => {
+              const Icon = template.icon
+              return (
+                <div key={template.id} className="p-4 border border-dark-border rounded-lg hover:border-primary/50 transition-colors">
+                  <div className="flex items-center space-x-3 mb-3">
+                    <Icon className="w-6 h-6 text-primary" />
+                    <h4 className="font-medium text-dark-text-primary">{template.name}</h4>
+                  </div>
+                  <p className="text-sm text-dark-text-secondary mb-4">{template.description}</p>
+                  <div className="mb-4">
+                    <p className="text-xs font-medium text-dark-text-secondary mb-2">Key Factors:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {template.factors.map((factor) => (
+                        <span key={factor} className="text-xs px-2 py-1 bg-primary/20 text-primary rounded">
+                          {factor}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="w-full"
+                    onClick={() => {
+                      setSelectedTemplate(template)
+                      setShowCreateModal(true)
+                    }}
+                  >
+                    Use Template
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Recent Decisions */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Decisions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {state.decisionLogs.map((log) => (
+              <div key={log.logId} className="flex items-center justify-between p-4 border border-dark-border rounded-lg">
+                <div>
+                  <h4 className="font-medium text-dark-text-primary">{log.decisionDetails.feature}</h4>
+                  <p className="text-sm text-dark-text-secondary">
+                    Decision: {log.decisionDetails.decision} • Confidence: {log.predictedOutcome.confidence}%
+                  </p>
+                  <p className="text-xs text-dark-text-secondary">
+                    {new Date(log.decisionTimestamp).toLocaleDateString()}
+                  </p>
+                </div>
+                <Clock className="w-5 h-5 text-dark-text-secondary" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Create Model Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-dark-surface border border-dark-border rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-dark-text-primary mb-4">
+              Create Decision Model
+            </h3>
+            {selectedTemplate && (
+              <div className="mb-4 p-3 bg-primary/10 border border-primary/30 rounded-lg">
+                <p className="text-sm font-medium text-primary">{selectedTemplate.name}</p>
+                <p className="text-xs text-dark-text-secondary">{selectedTemplate.description}</p>
+              </div>
+            )}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-dark-text-primary mb-2">
+                  Model Name
+                </label>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 bg-dark-bg border border-dark-border rounded-md text-dark-text-primary"
+                  placeholder="Enter model name"
+                  value={modelName}
+                  onChange={(e) => setModelName(e.target.value)}
+                />
               </div>
             </div>
-          ))}
+            <div className="flex space-x-3 mt-6">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => {
+                  setShowCreateModal(false)
+                  setSelectedTemplate(null)
+                  setModelName('')
+                }}
+              >
+                Cancel
+              </Button>
+              <Button 
+                className="flex-1"
+                onClick={handleCreateModel}
+                disabled={!modelName}
+              >
+                Create Model
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
-
-export default DecisionModels

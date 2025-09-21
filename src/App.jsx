@@ -1,21 +1,29 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
-import AppShell from './components/AppShell'
+import { AppProvider } from './contexts/AppContext'
+import AppShell from './components/layout/AppShell'
 import Dashboard from './pages/Dashboard'
 import DataSources from './pages/DataSources'
 import DecisionModels from './pages/DecisionModels'
-import Reports from './pages/Reports'
+import OutcomeTracking from './pages/OutcomeTracking'
+import Settings from './pages/Settings'
 
 function App() {
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/data-sources" element={<DataSources />} />
-        <Route path="/decision-models" element={<DecisionModels />} />
-        <Route path="/reports" element={<Reports />} />
-      </Routes>
-    </AppShell>
+    <AppProvider>
+      <div className="min-h-screen bg-dark-bg text-dark-text-primary">
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/data-sources" element={<DataSources />} />
+            <Route path="/decision-models" element={<DecisionModels />} />
+            <Route path="/outcome-tracking" element={<OutcomeTracking />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
+        </AppShell>
+      </div>
+    </AppProvider>
   )
 }
 

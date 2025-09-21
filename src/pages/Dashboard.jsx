@@ -1,174 +1,213 @@
-import React, { useState } from 'react'
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Users, 
-  Target, 
-  Plus,
-  MoreHorizontal,
-  AlertCircle,
-  CheckCircle
-} from 'lucide-react'
-import MetricCard from '../components/MetricCard'
-import ChartWidget from '../components/ChartWidget'
-import InsightCard from '../components/InsightCard'
-import { mockData } from '../data/mockData'
+import React from 'react'
+import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card'
+import { Button } from '../components/ui/Button'
+import MetricDisplay from '../components/dashboard/MetricDisplay'
+import LineChart from '../components/charts/LineChart'
+import BarChart from '../components/charts/BarChart'
+import PieChart from '../components/charts/PieChart'
+import { useApp } from '../contexts/AppContext'
+import { Plus, AlertTriangle, TrendingUp } from 'lucide-react'
 
-const Dashboard = () => {
-  const [timeRange, setTimeRange] = useState('7d')
+export default function Dashboard() {
+  const { state } = useApp()
 
-  const metrics = [
-    {
-      title: 'Active Users',
-      value: '24,567',
-      change: '+12.5%',
-      trend: 'up',
-      icon: Users,
-      color: 'blue'
-    },
-    {
-      title: 'Feature Adoption',
-      value: '78.2%',
-      change: '+5.1%',
-      trend: 'up',
-      icon: Target,
-      color: 'green'
-    },
-    {
-      title: 'Revenue Impact',
-      value: '$127K',
-      change: '-2.3%',
-      trend: 'down',
-      icon: TrendingUp,
-      color: 'purple'
-    },
-    {
-      title: 'Conversion Rate',
-      value: '3.2%',
-      change: '+0.8%',
-      trend: 'up',
-      icon: TrendingUp,
-      color: 'orange'
-    }
-  ]
+  // Mock data for charts
+  const userGrowthData = {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [
+      {
+        label: 'Daily Active Users',
+        data: [12000, 13500, 14200, 13800, 15100, 16400],
+        borderColor: 'hsl(220, 98%, 50%)',
+        backgroundColor: 'hsla(220, 98%, 50%, 0.1)',
+        tension: 0.4,
+      },
+      {
+        label: 'New Signups',
+        data: [800, 950, 1100, 980, 1200, 1350],
+        borderColor: 'hsl(260, 98%, 60%)',
+        backgroundColor: 'hsla(260, 98%, 60%, 0.1)',
+        tension: 0.4,
+      }
+    ],
+  }
 
-  const insights = [
-    {
-      title: 'User Engagement Spike Detected',
-      description: 'Mobile app usage increased 45% after the new onboarding flow launch.',
-      type: 'positive',
-      confidence: 'High',
-      action: 'Consider expanding this pattern to web platform'
-    },
-    {
-      title: 'Feature Usage Anomaly',
-      description: 'Premium feature usage dropped 12% in enterprise accounts.',
-      type: 'warning',
-      confidence: 'Medium',
-      action: 'Investigate potential UX issues'
-    },
-    {
-      title: 'Churn Risk Identified',
-      description: 'ML model identified 23 accounts at high risk of churning next month.',
-      type: 'critical',
-      confidence: 'High',
-      action: 'Trigger customer success outreach'
-    }
-  ]
+  const featureAdoptionData = {
+    labels: ['Search', 'Filters', 'Export', 'Sharing', 'Analytics'],
+    datasets: [
+      {
+        label: 'Usage %',
+        data: [85, 65, 45, 70, 55],
+        backgroundColor: [
+          'hsl(220, 98%, 50%)',
+          'hsl(260, 98%, 60%)',
+          'hsl(120, 50%, 50%)',
+          'hsl(30, 100%, 50%)',
+          'hsl(350, 100%, 60%)'
+        ],
+      }
+    ],
+  }
+
+  const userSegmentsData = {
+    labels: ['Free', 'Pro', 'Enterprise'],
+    datasets: [
+      {
+        data: [60, 30, 10],
+        backgroundColor: [
+          'hsl(220, 98%, 50%)',
+          'hsl(260, 98%, 60%)',
+          'hsl(120, 50%, 50%)'
+        ],
+      }
+    ],
+  }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-dark-text-primary">Product Analytics Dashboard</h1>
-          <p className="mt-2 text-dark-text-secondary">
-            AI-powered insights for data-driven product decisions
-          </p>
+          <h1 className="text-3xl font-bold text-dark-text-primary">Product Overview</h1>
+          <p className="text-dark-text-secondary mt-2">Monitor your product metrics and insights</p>
         </div>
-        
-        <div className="mt-4 sm:mt-0 flex items-center space-x-3">
-          <select 
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-            className="bg-dark-surface border border-dark-border rounded-md px-3 py-2 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-          </select>
-          
-          <button className="btn-primary flex items-center space-x-2">
-            <Plus className="h-4 w-4" />
-            <span>Add Widget</span>
-          </button>
-        </div>
+        <Button>
+          <Plus className="w-4 h-4 mr-2" />
+          Add Widget
+        </Button>
       </div>
 
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {metrics.map((metric, index) => (
-          <MetricCard key={index} {...metric} />
-        ))}
-      </div>
-
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartWidget
-          title="User Growth Trend"
-          type="line"
-          data={mockData.userGrowth}
-          height={300}
+      {/* Key Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <MetricDisplay
+          title="Daily Active Users"
+          value="16,420"
+          change="+8.2% from last week"
+          changeType="positive"
         />
-        
-        <ChartWidget
-          title="Feature Usage"
-          type="bar"
-          data={mockData.featureUsage}
-          height={300}
+        <MetricDisplay
+          title="Conversion Rate"
+          value="3.4%"
+          change="-0.3% from last week"
+          changeType="negative"
         />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <ChartWidget
-          title="Revenue by Segment"
-          type="pie"
-          data={mockData.revenueSegment}
-          height={250}
+        <MetricDisplay
+          title="Feature Adoption"
+          value="68%"
+          change="+12% from last month"
+          changeType="positive"
         />
-        
-        <ChartWidget
-          title="Conversion Funnel"
-          type="bar"
-          data={mockData.conversionFunnel}
-          height={250}
-        />
-        
-        <ChartWidget
-          title="Monthly Retention"
-          type="line"
-          data={mockData.retention}
-          height={250}
+        <MetricDisplay
+          title="Churn Rate"
+          value="2.1%"
+          change="+0.5% from last month"
+          changeType="negative"
         />
       </div>
 
       {/* AI Insights */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-dark-text-primary">AI-Generated Insights</h2>
-          <button className="text-primary hover:text-blue-400 text-sm font-medium">
-            View All Insights
-          </button>
-        </div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-          {insights.map((insight, index) => (
-            <InsightCard key={index} {...insight} />
-          ))}
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <TrendingUp className="w-5 h-5 mr-2 text-accent" />
+            AI-Generated Insights
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {state.insights.map((insight) => (
+              <div
+                key={insight.id}
+                className={`p-4 rounded-lg border-l-4 ${
+                  insight.severity === 'high'
+                    ? 'bg-red-900/20 border-red-500'
+                    : 'bg-yellow-900/20 border-yellow-500'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-medium text-dark-text-primary">{insight.title}</h4>
+                    <p className="text-sm text-dark-text-secondary mt-1">{insight.description}</p>
+                    <p className="text-xs text-dark-text-secondary mt-2">
+                      Source: {insight.dataSource} • {new Date(insight.generatedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <AlertTriangle className={`w-5 h-5 ${
+                    insight.severity === 'high' ? 'text-red-500' : 'text-yellow-500'
+                  }`} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>User Growth Trends</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <LineChart data={userGrowthData} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Feature Adoption Rates</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <BarChart data={featureAdoptionData} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>User Segments</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <PieChart data={userSegmentsData} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Activities</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <div>
+                  <p className="text-sm font-medium text-dark-text-primary">New data source connected</p>
+                  <p className="text-xs text-dark-text-secondary">Amplitude integration active</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <div>
+                  <p className="text-sm font-medium text-dark-text-primary">Decision model updated</p>
+                  <p className="text-xs text-dark-text-secondary">Feature prioritization framework</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                <div>
+                  <p className="text-sm font-medium text-dark-text-primary">Insight generated</p>
+                  <p className="text-xs text-dark-text-secondary">User engagement analysis</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
 }
-
-export default Dashboard
